@@ -33,8 +33,10 @@ The eight-request rows come from SparkModelBench's optional concurrency lane,
 RigMark's own 1/2/4/8 sweep, which runs only when named:
 `bench/run.sh --metadata ... --out ... --lanes concurrency`. 0.1.5 and 0.1.4
 measured Ling-3.2-air at `293a44f` (180-second quality task budget) so numbers
-compare directly with vLLM; `bench/sparkmodelbench` now pins `2b9ce8c`, which
-raises `task_seconds` to 300 for future runs. 0.1.3's concurrency rows came
+compare directly with vLLM; `bench/sparkmodelbench` now pins `144d125`, which
+raises `task_seconds` to 300 and includes the `go-transfer-ledger` empty-account
+evaluator fix ([alexellis/rigmark-quality#8](https://github.com/alexellis/rigmark-quality/pull/8))
+for future runs. 0.1.3's concurrency rows came
 from `ebc29c4` (Enntity/sparkmodelbench#1).
 The [scorecard](../results/sparkmodelbench-v0.1.5/CARD.md) combines those
 summaries; its `SHA256SUMS` covers every published file.
