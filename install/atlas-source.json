@@ -2,8 +2,8 @@
   "schema": "sparkling.atlas-engine-source/v1",
   "repository": "https://github.com/Enntity/atlas.git",
   "branch": "ling/3.2-air",
-  "commit": "f9d0ebf95e05d4d99e1f67749ea9c2475ca52e06",
-  "tree": "fcb5f427351b0d3b8823a92c852bfa873df31040",
+  "commit": "e5124ec880d4ef55c40eb0e7a6116706bb0a56b4",
+  "tree": "3faa9a2c6c6f6aeb4e1c6fc443229c1a0e9cdc09",
   "kernel_target": "ling-3.2-air",
   "model_type": "bailing_moe_v3_vl",
   "license": "AGPL-3.0-only"
