@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Results
 
+## SparkModelBench v2 & competitor comparison · 2026-12-02
+
+[SparkLing 0.1.5 (`Ling-3.2-air` and `LingSante-3.1-air-VL`) vs vLLM (`MTP ×3`), Project Maya `v1.1.91` (`IQ3_S`), and `llama.cpp` + MTP (`Q4_K_M`): 12-task RigMark Quality, 16K–128K 2-hop needles, short + 32K prompt-logprob fidelity, and SparkIndex v2 (`77.1 / 74.1 / 64.0 / 52.0 / 42.6`)](2026-12-02-sparkmodelbench-v2/README.md)
+
 ## SparkModelBench scorecard · v0.1.5 on one Spark
 
 [Ling-3.2-air, LingSante-3.1-air-VL and vLLM with MTP: generation, quality tasks, staggered C4, prefill and concurrency](sparkmodelbench-v0.1.5/CARD.md) · [v0.1.4](sparkmodelbench-v0.1.4/CARD.md) · [v0.1.3](sparkmodelbench-v0.1.3/CARD.md)

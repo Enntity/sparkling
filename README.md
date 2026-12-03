@@ -48,45 +48,42 @@ It is a research demonstration, not medical advice.
 
 ## Performance
 
-### SparkModelBench scorecard · v0.1.5 on one Spark
+### SparkModelBench v2 scorecard · v0.1.5 on one Spark
 
-We ran both Ling-3.2-air and LingSante-3.1-air-VL on SparkLing 0.1.5 (Atlas `f9d0ebf95`, `ghcr.io/enntity/atlas-sparkling:0.1.5`) on one DGX Spark on November 27–28, 2026, with the default profile and drafter. The vLLM column is the pinned vLLM nightly with its MTP drafter (three tokens), run on the same Spark on November 26, serving the same Ling-3.2-air NVFP4A16 checkpoint with the full 262,144-token window. SparkModelBench pins Alex Ellis’s RigMark and RigMark Quality and selects the workloads and settings. Alex Ellis and OpenFaaS Ltd publish both under the MIT license. Enntity adds the staggered four-request test. [SparkModelBench](https://github.com/enntity/sparkmodelbench) · [RigMark](https://github.com/alexellis/rigmark) · [RigMark Quality](https://github.com/alexellis/rigmark-quality)
+We compared SparkLing 0.1.5 (`Ling-3.2-air` and `LingSante-3.1-air-VL`, Atlas `f9d0ebf95`, `ghcr.io/enntity/atlas-sparkling:0.1.5`) on one idle DGX Spark against three competing single-Spark `Ling-3.2-air` stacks using [SparkModelBench v2](https://enntity.github.io/sparkmodelbench/) (`9dc93e7`):
+
+- **vLLM Nightly (`MTP ×3`)** — same `Ling-3.2-air` NVFP4A16 checkpoint, 262K window.
+- **Project Maya `v1.1.91` (`maya-ling`)** — `mw00/project-maya` @ `ecda34a` (`CUDA sm_121`, `--offload gpu`, `--drafting on`, 262K FP16 MLA KV) serving `peasantsmith/Ling-3.2-air-Maya-L-IQ3_S` (~3.4 bpw GGUF).
+- **`llama.cpp` + MTP (`Q4_K_M`)** — `ggml-org/llama.cpp` @ `ee46715` (`CUDA sm_121`, `-ngl 999 -c 262144 -np 8 --kv-unified --flash-attn on --spec-type draft-mtp`) serving `bartowski/Ling-3.2-air-Q4_K_M`.
+
+SparkModelBench pins Alex Ellis’s RigMark and RigMark Quality (MIT) and adds staggered C4, 24-query 16K–128K 2-hop needles, and short + 32K prompt-logprob distribution fidelity. [Public Leaderboard](https://enntity.github.io/sparkmodelbench/) · [SparkModelBench](https://github.com/Enntity/sparkmodelbench) · [RigMark](https://github.com/alexellis/rigmark) · [RigMark Quality](https://github.com/alexellis/rigmark-quality)
 
 SparkModelBench asks for `reasoning_effort: low`. Ling’s template has no effort levels, so its thinking stays on: most of these tokens are thinking.
 
-| RigMark generation, median tok/s | Ling-3.2-air | LingSante-3.1-air-VL | vLLM, MTP ×3 |
-|---|---:|---:|---:|
-| Code | **66.15** | 60.78 | 42.47 |
-| Prose | **57.10** | 56.77 | 37.70 |
-| Structured | **67.14** | 60.32 | 41.87 |
-| Completion gates, code / prose / structured | 5/5 · 5/5 · 5/5 | 5/5 · 3/5 · 5/5 | 2/5 · 3/5 · 5/5 |
+| SparkModelBench v2 metric (`n=5` decode / `n=3` C4 & conc / `n=1` quality) | **SparkLing 0.1.5** (`Ling-3.2-air`) | SparkLing 0.1.5 (`LingSante VL`) | vLLM (`MTP ×3`) | Project Maya `v1.1.91` (`IQ3_S`) | `llama.cpp` + MTP (`Q4_K_M`) |
+|---|---:|---:|---:|---:|---:|
+| **SparkIndex v2 (0–100)** | **77.1** | 74.1 | 64.0 | 52.0 | 42.6 |
+| **RigMark Quality (12 tasks, 300 s)** | **9/12** (1,121 s) | **9/12** (**778 s**) | **9/12** (1,084 s) | 8/12 (919 s) | 8/12 (1,005 s) |
+| **2-hop Needles (16K–128K, 24 queries)** | **24/24** (**375 s**) | 16/18 *(128K skip)* | **24/24** (489 s) | 23/24 (1,061 s) | 9/24 *(0/6 @128K)* |
+| **Fidelity · short / 32K NLL (Δ vs ref)** | **1.5505 / 0.7045** (`+0.003` / `+0.001`) | **1.5555 / 0.7529** (`0.000` / `0.000`) | **1.5452 / 0.7022** (`-0.003` / `-0.001`) | *404 (chat-only)* | *omitted* |
+| **Decode · code / prose / structured (tok/s)** | **66.15** / 57.10 / **67.14** | 60.78 / 56.77 / 60.32 | 42.47 / 37.70 / 41.87 | 65.10 / **61.56** / 65.43 | 54.97 / 46.80 / 55.86 |
+| Decode completion gates (code · prose · struct) | **15/15** (5 · 5 · 5) | 13/15 (5 · 3 · 5) | 10/15 (2 · 3 · 5) | 11/15 (3 · 3 · 5) | 11/15 (1 · 5 · 5) |
+| **Staggered C4 · wall / max gap (s)** | 36.71 / 0.14 | **36.61** / 0.16 | 73.30 / 0.40 | 87.26\* / 0.30 | 123.22 / 3.82 |
+| **Concurrency · C1 / C2 / C4 / C8 (agg tok/s)** | 56.5 / **84.4** / **125.8** / 141.5 | 53.4 / 79.5 / 104.3 / 129.4 | 41.5 / 73.1 / 112.2 / **174.4** | **58.5** / 60.5 / 60.8 / 61.1 | 46.0 / 71.9 / 98.4 / 140.3 |
 
-Generation figures are medians of five runs per workload, up to 8,192 tokens each. A run that reaches the cap fails its gate: vLLM reached it on three code runs and two prose runs, and LingSante on two prose runs. RigMark decodes greedily, yet five runs of one workload range widely in length, and decode slows as the context deepens, so these medians move with output length from run to run.
+\*Project Maya does not expose `logit_bias` (rejects `ignore_eos` with HTTP 400), so its C4 lane ran in SparkModelBench's `--portable` mode (all 4 rounds × 4 streams completed `400/400` tokens through its single-stream FIFO queue). Neither Project Maya (chat-only, `/v1/completions` 404) nor `llama.cpp` (`/tokenize` expects `content` instead of `prompt`) runs RigMark's exact-depth token-ID prefill lane or returns prompt logprobs.
 
-| RigMark Quality task | Ling-3.2-air | LingSante-3.1-air-VL | vLLM, MTP ×3 |
-|---|---|---|---|
-| `python-expiry` | Passed, 36.9 s | Passed, 48.0 s | Passed, 31.8 s |
-| `go-transfer-ledger` | Timed out at 180 s | Exhausted 8K token cap (173.1 s) | Timed out at 180 s |
-| `payment-recovery` | Passed, 17.6 s | Passed, 19.2 s | Passed, 16.9 s |
-| `evidence-revisions` | Passed, 7.9 s | Passed, 12.8 s | Passed, 7.1 s |
+Generation figures are medians of five runs per workload, up to 8,192 tokens each. On the expanded 12-task RigMark Quality suite (`n=1`, 300 s budget), all three official NVFP4 runs passed `9/12`, while both GGUF re-quants (`Project Maya IQ3_S` and `llama.cpp Q4_K_M`) passed `8/12`. On 2-hop long-context retrieval, SparkLing and vLLM passed `24/24` through 128K, Project Maya held `23/24` (`6/6` at 128K), and `llama.cpp` degraded across depth (`5/6` at 16K → `3/6` at 32K → `1/6` at 64K → `0/6` at 128K). On prompt-logprob fidelity, SparkLing and vLLM agree within `0.0053` nats short and `0.0023` nats at 32K.
 
-Each quality task ran once; time includes grading. Ling-3.2-air and vLLM ran with the 180-second budget; LingSante ran with the updated 300-second budget (`bench/sparkmodelbench` at `2b9ce8c`) and finished within time on `go-transfer-ledger` before hitting the per-response 8,192-token cap.
-
-**Staggered C4.** Four roughly 16K-token prompts arrived one second apart, thinking off. All streams on both engines reached 400 output tokens. The median time from the first request to the end of a round was **36.71 seconds** for Ling-3.2-air and **36.61 seconds** for LingSante-3.1-air-VL against 73.30 for vLLM, 2.00x faster. SparkLing prefills all four prompts before it decodes any of them, so each stream’s first token came about 18.2 s after its request. vLLM answered the first request in 6.5 s and the fourth after 57.8 s.
+**Staggered C4.** Four roughly 16K-token prompts arrived one second apart, thinking off. All streams on all five runs reached 400 output tokens. Median round wall time was **36.71 s** for Ling-3.2-air and **36.61 s** for LingSante-3.1-air-VL against 73.30 s for vLLM (2.00x faster), 87.26 s for Project Maya (2.38x faster), and 123.22 s for `llama.cpp` (3.36x faster). SparkLing prefills all four prompts before it decodes any of them, so each stream’s first token came about 18.2 s after its request. vLLM answered the first request in 6.5 s and the fourth after 57.8 s.
 
 ![SparkLing v0.1.5 and vLLM with MTP on one Spark, Ling-3.2-air. First-request prefill: SparkLing 3,730 tokens/s at 8K, 3,476 at 32K, 3,042 at 64K and 2,408 at 128K; vLLM 3,082, 2,768, 2,391 and 1,842.](results/sparkmodelbench-v0.1.5/prefill.png)
 
 SparkLing prefills a first prompt faster than vLLM at every depth: 1.21x at 8K, 1.26x at 32K, 1.27x at 64K and 1.31x at 128K. LingSante-3.1-air-VL prefills within 0.5% of Ling-3.2-air up to its 131,072-token window (3,712 / 3,468 / 3,042 tok/s at 8K / 32K / 64K). 256K is not run, because the sweep’s 262,144-token prompt plus its output does not fit the window. A prompt sent again starts in 0.014–0.027 s on SparkLing, against 0.7–1.6 s on vLLM.
 
-| RigMark concurrency, short code, aggregate tok/s | 1 | 2 | 4 | 8 |
-|---|---:|---:|---:|---:|
-| Ling-3.2-air | **56.5** | **84.4** | **125.8** | 141.5 |
-| LingSante-3.1-air-VL | 53.4 | 79.5 | 104.3 | 129.4 |
-| vLLM, MTP ×3 | 41.5 | 73.1 | 112.2 | **174.3** |
+Every concurrency run's 256-token output is thinking. With `<think>` speculation unlocked and the MTP ladder active up to eight requests, SparkLing leads vLLM MTP ×3 at one, two and four requests (1.36x, 1.16x and 1.12x), matches `llama.cpp` at C8 (`141.5` vs `140.3` tok/s) while beating it at C1–C4, and scales past Project Maya's single-stream FIFO ceiling (`61.1` tok/s at C8). vLLM still leads at eight requests (1.23x): Atlas prefills the eight short prompts serially (1.38 s vs 0.53 s median TTFT) and its unfused `ling_expert_mma` kernel scales worse than Marlin's fused grouped MoE at 16–32 rows.
 
-Every one of these 256-token outputs is thinking. With `<think>` speculation unlocked and the MTP ladder active up to eight requests, SparkLing now leads vLLM MTP ×3 at one, two and four requests (1.36x, 1.16x and 1.12x). vLLM still leads at eight requests (1.23x): Atlas prefills the eight short prompts serially (1.38 s vs 0.53 s median TTFT) and its unfused `ling_expert_mma` kernel scales worse than Marlin's fused grouped MoE at 16–32 rows.
-
-[Full scorecard](results/sparkmodelbench-v0.1.5/CARD.md) · [result files](results/sparkmodelbench-v0.1.5/) · [0.1.4 scorecard](results/sparkmodelbench-v0.1.4/CARD.md) · [0.1.3 scorecard](results/sparkmodelbench-v0.1.3/CARD.md)
+[SparkModelBench v2 & competitor report](results/2026-12-02-sparkmodelbench-v2/README.md) · [v0.1.5 scorecard](results/sparkmodelbench-v0.1.5/CARD.md) · [result files](results/sparkmodelbench-v0.1.5/) · [0.1.4 scorecard](results/sparkmodelbench-v0.1.4/CARD.md) · [0.1.3 scorecard](results/sparkmodelbench-v0.1.3/CARD.md)
 
 Earlier historical comparisons (RigMark 1.1.0 thinking-off on 0.1.3 and the eight-prompt llama.cpp comparison from 0.1.2) remain archived in [results/2026-11-26-0.1.3](results/2026-11-26-0.1.3/README.md#rigmark) and [results/2026-11-26-0.1.2](results/2026-11-26-0.1.2/README.md).
 

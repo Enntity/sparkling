@@ -1,0 +1,152 @@
+{
+  "suite": "0272c09e7001e4ab0a4f9fdb7abaa70fa883d5dc",
+  "protocol": {
+    "version": 2,
+    "decode_runs": 5,
+    "decode_cap": 8192,
+    "prefill_depths": [
+      8192,
+      32768,
+      65536,
+      131072,
+      262144
+    ],
+    "prefill_pairs": 3,
+    "c4": {
+      "depth": 16384,
+      "output": 400,
+      "interval_s": 1,
+      "repetitions": 3
+    },
+    "quality_tasks": [
+      "python-expiry",
+      "node-idempotency",
+      "go-worker-pool",
+      "go-transfer-ledger",
+      "statement-redact",
+      "stock-transfer",
+      "payment-recovery",
+      "ticket-routing",
+      "evidence-revisions",
+      "multilingual-evidence",
+      "long-context-retrieval",
+      "security-boundary"
+    ],
+    "task_seconds": 300,
+    "task_output_cap": 8192,
+    "fidelity": {
+      "corpus": "fidelity_corpus.json",
+      "skip_tokens": 32,
+      "timeout_s": 900
+    },
+    "needles": {
+      "seed": 20261202,
+      "depths": [
+        {
+          "depth": 16384,
+          "rows": 560
+        },
+        {
+          "depth": 32768,
+          "rows": 1120
+        },
+        {
+          "depth": 65536,
+          "rows": 2240
+        },
+        {
+          "depth": 131072,
+          "rows": 4250
+        }
+      ],
+      "tables_per_depth": 2,
+      "queries_per_table": 3,
+      "max_tokens": 2048,
+      "timeout_s": 900
+    },
+    "concurrency": {
+      "levels": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "rounds": 3,
+      "output": 256,
+      "workload": "code",
+      "seed": 20260905
+    }
+  },
+  "upstreams": {
+    "rigmark": "946394fa53db83a6865f6e3ae56594e1c299fb2a",
+    "rigmark-quality": "452be9d2a9bb19c1085b8048991f6263df9f1b5f"
+  },
+  "model": "ling-3.2-air-maya",
+  "appliance": {
+    "hardware": "1x NVIDIA DGX Spark (GB10, 128 GB unified memory)",
+    "topology": "TP=1 single DGX Spark",
+    "negotiated_link_speed": "not applicable (single node)",
+    "model": "peasantsmith/Ling-3.2-air-Maya-GGUF (Ling-3.2-air-Maya-L-IQ3_S)",
+    "model_revision": "55c2cdbbe76c02aaf2cb88d7a8e247a9c94a6e3f",
+    "quantisation": "Maya-L IQ3_S (59.2 GB GGUF, ~3.4 bpw mixed IQ3_S/IQ4, Project Maya maya-ling sm_121)",
+    "kv_cache_dtype": "fp16 latent MLA (8,064 B/tok) + KDA recurrent state",
+    "serving_engine": "Project Maya v1.1.91 (mw00/project-maya @ ecda34a, maya-ling CUDA sm_121 aarch64)",
+    "serving_image": "native aarch64 CUDA 13.0 build (maya-ling + serve/server.py)",
+    "drafter": "Ling-3.2-air native MTP (--drafting auto)",
+    "context_limit": 262144,
+    "scheduler": "Project Maya maya-ling (--max-context 262144 --kv fp16 --drafting auto --no-vision; serial request queue, no --parallel yet in maya-ling), client on local loopback",
+    "competing_traffic": "none (isolated single-Spark reservation)"
+  },
+  "trial": "8d7b0feea12bac702aec55af",
+  "comparison_id": "sparkmodelbench-v2",
+  "effort": "low",
+  "portable": false,
+  "requested": [
+    "concurrency"
+  ],
+  "lanes": {
+    "concurrency": {
+      "1": {
+        "aggregate_tokens_s": 58.495,
+        "stream_tokens_s": 66.583,
+        "stream_ttft_s": 0.495,
+        "output_tokens": [
+          256,
+          256,
+          256
+        ]
+      },
+      "2": {
+        "aggregate_tokens_s": 60.458,
+        "stream_tokens_s": 66.621,
+        "stream_ttft_s": 2.522,
+        "output_tokens": [
+          512,
+          512,
+          512
+        ]
+      },
+      "4": {
+        "aggregate_tokens_s": 60.779,
+        "stream_tokens_s": 66.74,
+        "stream_ttft_s": 6.717,
+        "output_tokens": [
+          1024,
+          1024,
+          1024
+        ]
+      },
+      "8": {
+        "aggregate_tokens_s": 61.147,
+        "stream_tokens_s": 67.115,
+        "stream_ttft_s": 15.173,
+        "output_tokens": [
+          2048,
+          2048,
+          2048
+        ]
+      }
+    }
+  },
+  "errors": {}
+}
