@@ -62,7 +62,7 @@ SparkModelBench asks for `reasoning_effort: low`. Ling’s template has no effor
 
 | SparkModelBench v2 metric (`n=5` decode / `n=3` C4 & conc / `n=1` quality) | **SparkLing 0.1.5** (`Ling-3.2-air`) | SparkLing 0.1.5 (`LingSante VL`) | vLLM (`MTP ×3`) | Project Maya `v1.1.91` (`IQ3_S`) | `llama.cpp` + MTP (`Q4_K_M`) |
 |---|---:|---:|---:|---:|---:|
-| **SparkIndex v2 (0–100)** | **77.1** | 74.1 | 64.0 | 52.0 | 42.6 |
+| **SparkIndex (0–100)** | **94.1** | 89.7 | 78.3 | 61.5 | 52.5 |
 | **RigMark Quality (12 tasks, 300 s)** | **9/12** (1,121 s) | **9/12** (**778 s**) | **9/12** (1,084 s) | 8/12 (919 s) | 8/12 (1,005 s) |
 | **2-hop Needles (16K–128K, 24 queries)** | **24/24** (**375 s**) | 16/18 *(128K skip)* | **24/24** (489 s) | 23/24 (1,061 s) | 9/24 *(0/6 @128K)* |
 | **Fidelity · short / 32K NLL (Δ vs ref)** | **1.5505 / 0.7045** (`+0.003` / `+0.001`) | **1.5555 / 0.7529** (`0.000` / `0.000`) | **1.5452 / 0.7022** (`-0.003` / `-0.001`) | *404 (chat-only)* | *omitted* |

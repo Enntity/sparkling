@@ -15,7 +15,7 @@ SparkLing 0.1.5 and vLLM MTP ×3 retain their November 26–28 serving receipts 
 
 | Metric (`n=5` decode / `n=3` prefill, C4 & conc / `n=1` quality) | **SparkLing 0.1.5** (`Ling-3.2-air`) | SparkLing 0.1.5 (`LingSante VL`) | vLLM (`MTP ×3`) | Project Maya `v1.1.91` (`IQ3_S`) | `llama.cpp` + MTP (`Q4_K_M`) |
 |---|---:|---:|---:|---:|---:|
-| **SparkIndex v2 (0–100)** | **77.1** | 74.1 | 64.0 | 52.0 | 42.6 |
+| **SparkIndex (0–100)** | **94.1** | 89.7 | 78.3 | 61.5 | 52.5 |
 | **RigMark Quality (12 tasks, 300 s)** | **9/12** (1,121.0 s) | **9/12** (**778.4 s**) | **9/12** (1,084.2 s) | 8/12 (919.4 s) | 8/12 (1,004.6 s) |
 | **2-hop Needles (16K / 32K / 64K / 128K)** | **24/24** (6 · 6 · 6 · 6) | 16/18 (6 · 6 · 4 · *skip*) | **24/24** (6 · 6 · 6 · 6) | 23/24 (6 · 6 · 5 · 6) | 9/24 (5 · 3 · 1 · **0**) |
 | Needles wall time (s) | **374.9** | 271.8 | 488.7 | 1,061.3 | 1,394.0 |
@@ -30,15 +30,15 @@ SparkLing 0.1.5 and vLLM MTP ×3 retain their November 26–28 serving receipts 
 
 \*Project Maya rejects `ignore_eos` with HTTP 400 (`maya-ling` does not expose `logit_bias`), so its staggered C4 lane ran with SparkModelBench's `--portable` mode; all 4 rounds × 4 streams completed `400/400` tokens cleanly through its FIFO single-stream queue.
 
-## SparkIndex v2 pillar breakdown
+## SparkIndex pillar breakdown
 
 | Contender | Total | Quality (25) | Recall & Fidelity (20) | C4 (20) | Prefill (15) | Decode (12) | Concurrency (8) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **SparkLing 0.1.5 (`Ling-3.2-air`)** | **77.1** | **20.0** | **20.0** | **14.0** | 10.7 | 7.6 | 4.9 |
-| SparkLing 0.1.5 (`LingSante VL`) | 74.1 | 19.3 | 18.3 | 13.9 | **11.1** | 7.1 | 4.3 |
-| vLLM Nightly (`MTP ×3`) | 64.0 | 18.3 | **20.0** | 10.5 | 4.8 | 4.9 | **5.4** |
-| Project Maya `v1.1.91` (`IQ3_S`) | 52.0 | 17.0 | 15.1 | 10.0 | 0.0 | **7.7** | 2.2 |
-| `llama.cpp` + MTP (`Q4_K_M`) | 42.6 | 17.0 | 8.1 | 6.7 | 0.0 | 6.3 | 4.5 |
+| **SparkLing 0.1.5 (`Ling-3.2-air`)** | **94.1** | **20.0** | **20.0** | **20.0** | **15.0** | 11.9 | 7.2 |
+| SparkLing 0.1.5 (`LingSante VL`) | 89.7 | 19.3 | 18.3 | **20.0** | 14.6 | 11.1 | 6.4 |
+| vLLM Nightly (`MTP ×3`) | 78.3 | 18.3 | **20.0** | 13.0 | 11.3 | 7.6 | **8.0** |
+| Project Maya `v1.1.91` (`IQ3_S`) | 61.5 | 17.0 | 15.1 | 11.9 | 2.2 | **12.0** | 3.3 |
+| `llama.cpp` + MTP (`Q4_K_M`) | 52.5 | 17.0 | 8.1 | 8.7 | 2.2 | 9.8 | 6.6 |
 
 ## Observations
 
